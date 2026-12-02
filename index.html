@@ -1520,7 +1520,7 @@ $("#logoInput").addEventListener("change",async e=>{
 dBrand.addEventListener("close",()=>{if(dForm.open){const cur=document.querySelector('[data-pick="brand"] [aria-pressed="true"]');const $bp=$("#brandPick");if($bp)$bp.innerHTML=brandPickHTML(cur&&brandById(cur.dataset.v)?cur.dataset.v:"none")}});
 
 const PREFIX_CACHE="encore-binder-";
-const APP_VERSION="2026.11.20-2";
+const APP_VERSION="2026.12.02-1";
 async function hardReload(){
   toast("최신 버전을 받는 중이에요");
   try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.filter(r=>location.href.startsWith(r.scope)).map(r=>r.unregister()))}}catch(e){}
@@ -1891,11 +1891,12 @@ async function makeSeekImage(){
     const fl=["30px Jua","20px 'Gowun Dodum'"].map(f=>document.fonts.load(f,txt).catch(()=>{}));
     try{await Promise.race([Promise.all(fl).then(()=>document.fonts.ready),new Promise(r=>setTimeout(r,6000))])}catch(e){}}
   const DISP='"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif',BODY='"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  const W=1080,PAD=48,COLS=4,GAP=24,cw=(W-PAD*2-GAP*(COLS-1))/COLS,ch=Math.round(cw*88/63);
+  // 한 줄에 6장 (8장은 이름이 너무 작아져서 6장으로 정했어요). 폭을 넓혀 글자 크기는 예전과 비슷하게 유지해요
+  const W=1440,PAD=56,COLS=6,GAP=18,cw=(W-PAD*2-GAP*(COLS-1))/COLS,ch=Math.round(cw*88/63);
   const NO_H=30,NAME_H=58,CELL_H=ch+NO_H+NAME_H+20,SEC_HEAD=86,SEC_PAD=20,GRP_H=52,GRP_GAP=10;
   secs.forEach(s=>{const gs=[];s.list.forEach(c=>{const k=danOf(c);if(!gs.length||gs[gs.length-1].dan!==k)gs.push({dan:k,list:[]});gs[gs.length-1].list.push(c)});s.groups=gs});
   const secH=s=>SEC_HEAD+s.groups.reduce((a,g,i)=>a+(i?GRP_GAP:0)+GRP_H+Math.ceil(g.list.length/COLS)*CELL_H,0)+SEC_PAD;
-  const HEAD=170,FOOT=70;
+  const HEAD=184,FOOT=76;
   const H=HEAD+secs.reduce((a,s)=>a+secH(s)+28,0)+FOOT;
   const css=getComputedStyle(document.documentElement),cv0=(k,d)=>(css.getPropertyValue(k)||"").trim()||d;
   const C={hi:cv0("--cover-hi","#FFF2F6"),cover:cv0("--cover","#FFD1DE"),cover2:cv0("--cover-2","#F5A7C0"),ink:cv0("--cover-ink","#5A2A3C"),soft:cv0("--cover-soft","#8A4A62"),accent:cv0("--accent","#E06A94"),deep:cv0("--pink-deep","#D65E8A"),pink:cv0("--pink","#F5A7C0")};
@@ -1904,15 +1905,15 @@ async function makeSeekImage(){
   // 배경
   x.fillStyle=C.hi;x.fillRect(0,0,W,H);
   const g=x.createLinearGradient(0,0,W,HEAD);g.addColorStop(0,C.cover);g.addColorStop(1,C.cover2);x.fillStyle=g;x.fillRect(0,0,W,HEAD-24);
-  x.fillStyle=C.ink;x.font=`44px ${DISP}`;x.textBaseline="alphabetic";x.fillText("아이카츠 앙코르 카드 거래",PAD,88);
-  x.fillStyle=C.soft;x.font=`22px ${BODY}`;const d=new Date();
-  x.fillText(`${secs.map(s=>`${SK_TITLE[s.m]} ${s.list.length}종`).join(" · ")}`,PAD,124);
-  x.textAlign="right";x.fillText(`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`,W-PAD,124);x.textAlign="left";
+  x.fillStyle=C.ink;x.font=`54px ${DISP}`;x.textBaseline="alphabetic";x.fillText("아이카츠 앙코르 카드 거래",PAD,96);
+  x.fillStyle=C.soft;x.font=`26px ${BODY}`;const d=new Date();
+  x.fillText(`${secs.map(s=>`${SK_TITLE[s.m]} ${s.list.length}종`).join(" · ")}`,PAD,138);
+  x.textAlign="right";x.fillText(`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`,W-PAD,138);x.textAlign="left";
   const imgs={};await Promise.all(secs.flatMap(s=>s.list).map(async c=>{const src=S.photos[c.id]||(c.photo?"/_blob/"+c.photo:"")||rpUrl(c);imgs[c.id]=await loadSrcImg(src)}));
   let y=HEAD;
   for(const s of secs){const h=secH(s);
     x.save();rr(0,x,PAD-20,y,W-(PAD-20)*2,h,28);x.fillStyle="#FFFFFF";x.fill();x.strokeStyle=C.pink;x.globalAlpha=.45;x.lineWidth=2;x.stroke();x.restore();
-    const pillC=PILL[s.m];x.font=`30px ${DISP}`;const tw=x.measureText(SK_TITLE[s.m]).width;
+    const pillC=PILL[s.m];x.font=`32px ${DISP}`;const tw=x.measureText(SK_TITLE[s.m]).width;
     rr(0,x,PAD,y+24,tw+44,48,24);x.fillStyle=pillC;x.fill();x.fillStyle="#FFFFFF";x.fillText(SK_TITLE[s.m],PAD+22,y+59);
     const tot=s.list.reduce((a,c)=>a+(S.seek[s.m][c.id]||0),0);x.fillStyle=C.soft;x.font=`22px ${BODY}`;x.fillText(`${s.list.length}종 · ${tot}장`,PAD+tw+60,y+56);
     let gy=y+SEC_HEAD;
@@ -1929,11 +1930,11 @@ async function makeSeekImage(){
         const sh=SHAPE[c.part];if(sh){const k=cw*.7/64;x.save();x.translate(cx+cw/2-32*k,ty+ch/2-32*k);x.scale(k,k);const p=new Path2D(sh[0]);x.fillStyle="#FFFFFF";x.strokeStyle=tc;x.lineWidth=3.2;x.lineJoin="round";x.stroke(p);x.fill(p,sh[1]);if(sh[3]){x.fillStyle=tc;x.fill(new Path2D(sh[3]))}x.restore()}}
       x.restore();x.save();rr(0,x,cx,ty,cw,ch,12);x.strokeStyle="rgba(150,60,90,.25)";x.lineWidth=2;x.stroke();x.restore();
       const n=S.seek[s.m][c.id]||0;if(n>1){x.font=`26px ${DISP}`;const t=`×${n}`,w2=x.measureText(t).width+22;rr(0,x,cx+cw-w2-8,ty+ch-46,w2,38,19);x.fillStyle="#FFFFFF";x.fill();x.strokeStyle=C.pink;x.lineWidth=3;x.stroke();x.fillStyle=C.deep;x.fillText(t,cx+cw-w2+3,ty+ch-18)}
-      x.font=`19px ${BODY}`;x.fillStyle=C.soft;x.textAlign="center";x.fillText(wrapLines(x,dispNo(c)||"번호 없음",cw,1)[0]||"",cx+cw/2,ty+ch+26);
+      x.font=`20px ${BODY}`;x.fillStyle=C.soft;x.textAlign="center";x.fillText(wrapLines(x,dispNo(c)||"번호 없음",cw,1)[0]||"",cx+cw/2,ty+ch+26);
       x.font=`22px ${DISP}`;x.fillStyle=C.ink;wrapLines(x,c.name,cw,2).forEach((l,j)=>x.fillText(l,cx+cw/2,ty+ch+NO_H+24+j*27));x.textAlign="left";
     });});
     y+=h+28}
-  x.fillStyle=C.soft;x.font=`18px ${BODY}`;x.textAlign="center";x.fillText("아이카츠! 앙코르 비공식 팬 정리 · 카드 이미지의 권리는 반다이 등에 있습니다",W/2,H-32);x.textAlign="left";
+  x.fillStyle=C.soft;x.font=`22px ${BODY}`;x.textAlign="center";x.fillText("아이카츠! 앙코르 비공식 팬 정리 · 카드 이미지의 권리는 반다이 등에 있습니다",W/2,H-32);x.textAlign="left";
   let blob;try{blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error("blob")),"image/png"))}catch(e){toast("이미지를 만들지 못했어요");return}
   const fn=`거래-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.png`;
   let dl=null;try{dl=window.claude&&await window.claude.use("downloads")}catch(e){}
